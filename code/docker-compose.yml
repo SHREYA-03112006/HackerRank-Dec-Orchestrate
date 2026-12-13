@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: orchestrate_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-orchestrate_db}
+      POSTGRES_USER: ${PGUSER:-orchestrate_user}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in the environment}
+    ports:
+      - "${PGPORT:-5432}:5432"
+    volumes:
+      - orchestrate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-orchestrate_user} -d ${PGDATABASE:-orchestrate_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  orchestrate_pgdata:
